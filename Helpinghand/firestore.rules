@@ -1,0 +1,103 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── isAdmin ──────────────────────────────────────────────────────────────
+    // Two-tier check:
+    //  1. Fast path  — read the role from the signed JWT (no extra Firestore read).
+    //  2. Slow path  — fall back to the Firestore user document for accounts whose
+    //                  email differs from the hardcoded admin address.
+    function isAdmin() {
+      return request.auth != null && (
+        request.auth.token.email == 'adminhelpinghand@gmail.com' ||
+        (
+          exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+        )
+      );
+    }
+
+    // ── Users ──────────────────────────────────────────────────────────────
+    match /users/{userId} {
+      allow read:   if request.auth != null;
+      allow create: if request.auth != null && (request.auth.uid == userId || isAdmin());
+      allow delete: if request.auth != null && (request.auth.uid == userId || isAdmin());
+      allow update: if request.auth != null && (
+        request.auth.uid == userId || 
+        isAdmin() || 
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating', 'totalReviews', 'updatedAt'])
+      );
+    }
+
+    // ── Help Requests ───────────────────────────────────────────────────────
+    match /helpRequests/{requestId} {
+      allow read:   if request.auth != null;
+      allow create: if request.auth != null
+                    && request.resource.data.seekerId == request.auth.uid;
+      allow update: if request.auth != null
+                    && (
+                      resource.data.seekerId  == request.auth.uid ||
+                      resource.data.helperId  == request.auth.uid ||
+                      request.resource.data.helperId == request.auth.uid ||
+                      isAdmin()
+                    );
+      allow delete: if request.auth != null
+                    && (resource.data.seekerId == request.auth.uid || isAdmin());
+    }
+
+    // ── Admin Collections ───────────────────────────────────────────────────
+    match /analytics/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /activityLog/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /categories/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /complaints/{docId} {
+      // Any authenticated user can file a complaint.
+      allow create: if request.auth != null;
+      // Only admins can read all complaints or modify/delete them.
+      allow read, update, delete: if isAdmin();
+    }
+
+    // ── Chats ───────────────────────────────────────────────────────────────
+    match /chats/{chatId} {
+      allow read, write: if request.auth != null;
+
+      match /messages/{messageId} {
+        allow read, write: if request.auth != null;
+      }
+    }
+
+    // ── Notifications ───────────────────────────────────────────────────────
+    match /notifications/{notifId} {
+      // Admin reads ALL notifications (list queries — no resource.data needed)
+      allow read: if isAdmin();
+      // Users read/write only their own notifications
+      allow read, write: if request.auth != null
+                         && resource.data.userId == request.auth.uid;
+      // Any authenticated user can create a notification
+      allow create: if request.auth != null;
+    }
+
+    // ── Reviews / Ratings ───────────────────────────────────────────────────
+    match /reviews/{reviewId} {
+      allow read:   if request.auth != null;
+      allow create: if request.auth != null;
+      allow update, delete: if request.auth != null
+                            && (resource.data.reviewerId == request.auth.uid || isAdmin());
+    }
+
+    // ── Catch-all ──────────────────────────────────────────────────────────
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

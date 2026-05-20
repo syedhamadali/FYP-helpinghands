@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "730843177186",
+    "project_id": "helping-hand-c8e3a",
+    "storage_bucket": "helping-hand-c8e3a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:730843177186:android:dd0986537f76e88b8d7ebb",
+        "android_client_info": {
+          "package_name": "com.helpingrighthands"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "730843177186-tsd1umqv7qcjqioplg1si2jq9d8f9lhs.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.helpingrighthands",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
+          "client_id": "730843177186-61ck0di3njc1ti2pa98vnohsgj7qf3d7.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD2bNpDdNXlsAy_1P-FNQRHtC10usqlP9U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "730843177186-61ck0di3njc1ti2pa98vnohsgj7qf3d7.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

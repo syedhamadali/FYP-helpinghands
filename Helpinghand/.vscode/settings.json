@@ -1,0 +1,15 @@
+{
+    "java.configuration.updateBuildConfiguration": "automatic",
+    "java.project.importHint": "disabled",
+    "java.project.resourceFilters": [
+        "node_modules",
+        ".git"
+    ],
+    "java.import.exclusions": [
+        "**/node_modules/**",
+        "**/.git/**",
+        "**/dist/**",
+        "**/build/**",
+        "**/.gradle/**"
+    ]
+}
